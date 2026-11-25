@@ -76,6 +76,14 @@ adguard_dns_config:
   # 0 = no per-client limit. The default (20 qps) counts each Docker host as a
   # single client, so busy hosts like soulpms get queries dropped.
   ratelimit: 0
+  # Client names: reverse lookups for LAN IPs go to OPNsense's Dnsmasq, which
+  # knows every DHCP hostname (static and dynamic). Dnsmasq's DNS listens on a
+  # spare port, LAN only, so nothing else uses it. When OPNsense is replaced,
+  # point this at the new gateway's DNS.
+  use_private_ptr_resolvers: true
+  local_ptr_upstreams:
+    - 10.42.0.254:53053
+  resolve_clients: true
 
 adguard_querylog_interval_hours: 168 # 7 days; was 30 days on the SD cards
 
