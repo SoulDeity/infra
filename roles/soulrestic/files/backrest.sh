@@ -49,11 +49,11 @@ ping_hc() {
     [ -n "$uuid" ] || return 0
     if [ -n "$logfile" ] && [ -f "$logfile" ]; then
         curl -fsS -m 30 --retry 5 -o /dev/null \
-            "https://hc.{{ secret_domain_cloud }}/ping/$uuid/$endpoint" \
+            "{{ healthchecks_ping_url }}/$uuid/$endpoint" \
             --data-binary "@$logfile" || true
     else
         curl -fsS -m 10 --retry 5 -o /dev/null \
-            "https://hc.{{ secret_domain_cloud }}/ping/$uuid/$endpoint" || true
+            "{{ healthchecks_ping_url }}/$uuid/$endpoint" || true
     fi
 }
 

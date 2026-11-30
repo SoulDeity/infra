@@ -38,7 +38,7 @@
     job: >-
       /usr/sbin/zpool scrub {{ item }} &&
       curl -fsS -m 10 --retry 5 -o /dev/null
-      https://hc.{{ secret_domain_cloud }}/ping/{{ zfs_healthchecks_id }}/start
+      {{ healthchecks_ping_url }}/{{ zfs_healthchecks_id }}/start
   loop: "{{ zfs_scrub_pools }}"
   when: zfs_healthchecks_id | default('') | length > 0
   become: true

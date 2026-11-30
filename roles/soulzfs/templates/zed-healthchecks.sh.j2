@@ -26,5 +26,5 @@ esac
 
 "$ZPOOL" status -v "$pool" 2>&1 | curl -fsS -m 10 --retry 3 -o /dev/null \
     --data-binary @- \
-    "https://hc.{{ secret_domain_cloud }}/ping/{{ zfs_healthchecks_id }}${endpoint}" || true
+    "{{ healthchecks_ping_url }}/{{ zfs_healthchecks_id }}${endpoint}" || true
 exit 0

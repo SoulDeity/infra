@@ -16,6 +16,10 @@ services:
       tsdproxy.enable: "true"
       tsdproxy.name: "hc"
       tsdproxy.port.1: "443/https:8000/http"
+    # Loopback only: pings reach it through Tailscale Serve on soulcloud
+    # (group_vars/cloud.yaml tailscale_serve), soulcloud's own pings directly.
+    ports:
+      - "127.0.0.1:8000:8000"
     volumes:
       - "{{ appdata_path }}/healthchecks:/config"
     environment:
@@ -27,7 +31,9 @@ services:
       - PING_BODY_LIMIT=100000
       - SITE_NAME=Health Checks
       - "SITE_ROOT=https://hc.{{ secret_domain_cloud }}"
-      - "ALLOWED_HOSTS=hc.{{ secret_domain_cloud }}"
+      # hc = web UI (tsdproxy), soulcloud = pings via Tailscale Serve,
+      # 127.0.0.1 = soulcloud's own pings
+      - "ALLOWED_HOSTS=hc.{{ secret_domain_cloud }},soulcloud.{{ secret_domain_cloud }},127.0.0.1"
       - "SUPERUSER_EMAIL={{ secret_hc_email }}"
       - "SUPERUSER_PASSWORD={{ secret_hc_pass }}"
     restart: unless-stopped

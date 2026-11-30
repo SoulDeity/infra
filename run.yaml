@@ -81,6 +81,8 @@
     - role: artis3n.tailscale.machine
     - role: soultailnet-rules
       tags: tailnet-rules
+    - role: soultailscale-serve
+      tags: tailscale-serve
     - role: ironicbadger.bash_aliases
     - role: ironicbadger.figurine
     - role: soultraefik

@@ -9,4 +9,4 @@ out=$(/usr/sbin/sanoid --monitor-snapshots 2>&1)
 rc=$?
 printf '%s\n' "$out" | curl -fsS -m 10 --retry 3 -o /dev/null \
     --data-binary @- \
-    "https://hc.{{ secret_domain_cloud }}/ping/{{ sanoid_healthchecks_id }}/$rc" || true
+    "{{ healthchecks_ping_url }}/{{ sanoid_healthchecks_id }}/$rc" || true

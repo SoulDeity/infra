@@ -1,0 +1,30 @@
+---
+- name: Read Tailscale Serve config
+  ansible.builtin.command: tailscale serve status --json
+  register: tailscale_serve_status
+  changed_when: false
+  check_mode: false
+  become: true
+  when: tailscale_serve | length > 0
+
+# Map "<port>" -> proxy target for the root handler of each served port.
+# Web keys look like "<host>.<tailnet>.ts.net:443".
+- name: Parse Tailscale Serve config
+  ansible.builtin.set_fact:
+    tailscale_serve_current: >-
+      {%- set out = {} -%}
+      {%- for key, site in ((tailscale_serve_status.stdout | default('{}', true) | from_json).Web | default({})).items() -%}
+      {%- set _ = out.update({key.split(':')[-1]: ((site.Handlers | default({}))['/'] | default({})).Proxy | default('')}) -%}
+      {%- endfor -%}
+      {{ out }}
+  when: tailscale_serve | length > 0
+
+- name: Configure Tailscale Serve
+  ansible.builtin.command: >-
+    tailscale serve --bg --yes --https={{ item.https_port }} {{ item.target }}
+  loop: "{{ tailscale_serve }}"
+  loop_control:
+    label: "{{ item.https_port }} -> {{ item.target }}"
+  when: tailscale_serve_current[item.https_port | string] | default('') != item.target
+  changed_when: true
+  become: true

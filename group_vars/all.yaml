@@ -51,6 +51,13 @@ package_list:
 # weareinteractive.environment
 environment_config: { "PUID": "{{ main_gid }}", "PGID": "{{ main_gid }}" }
 
+# healthchecks ping base URL for backrest.sh and the soulzfs scripts. Served by
+# Tailscale Serve on soulcloud's own tailscaled node (roles/soultailscale-serve),
+# not tsdproxy's hc node: direct paths to tsdproxy's tsnet nodes have twice
+# gone half-dead overnight (ping fine, TLS stalls) until the node restarted.
+# The web UI stays at https://hc.<tailnet>.ts.net via tsdproxy.
+healthchecks_ping_url: "https://soulcloud.{{ secret_domain_cloud }}/ping"
+
 # Timezone for the core nodes (playbooks/core.yaml) and some compose services
 ntp_timezone: "America/Chicago"
 

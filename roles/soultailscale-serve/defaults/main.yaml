@@ -1,0 +1,10 @@
+---
+# Tailscale Serve entries on this host's own (kernel) tailscaled node, so a
+# local service is reachable at https://<hostname>.<tailnet>.ts.net:<port>
+# with a Tailscale-issued certificate. Not part of ironicbadger/infra.
+#
+# - { https_port: 443, target: "http://127.0.0.1:8000" }
+#
+# Entries are added or corrected, never removed: drop one from this list and
+# clear it by hand with `tailscale serve --https=<port> off`.
+tailscale_serve: []
