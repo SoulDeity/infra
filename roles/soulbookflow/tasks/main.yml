@@ -1,0 +1,21 @@
+---
+# bookflow: finalizes Grimmory Bookdrop imports and quick-matches new ABS items
+# so Shelfmark downloads need no manual steps. The container is defined in
+# services/soulpms/04-arr/compose.yaml; this role only ships its script.
+
+- name: ensure bookflow dir exists
+  file:
+    path: "{{ appdata_path }}/bookflow"
+    state: directory
+    owner: "{{ main_uid }}"
+    group: "{{ main_gid }}"
+  become: true
+
+- name: write bookflow script
+  copy:
+    src: bookflow.py
+    dest: "{{ appdata_path }}/bookflow/bookflow.py"
+    owner: "{{ main_uid }}"
+    group: "{{ main_gid }}"
+    mode: "0644"
+  become: true

@@ -138,3 +138,57 @@ services:
       - "{{ appdata_path }}/shelfmark/config:/config"
       - "{{ data_path }}:/data"
     restart: unless-stopped
+  bookflow:
+    image: python:3-alpine
+    container_name: bookflow
+    user: "{{ docker_compose_generator_uid }}:{{ docker_compose_generator_gid }}"
+    command: ["python", "-u", "/app/bookflow.py"]
+    labels:
+      - traefik.enable=false
+    environment:
+      - "TZ={{ host_timezone }}"
+      - DRY_RUN=false
+      - INTERVAL_MINUTES=30
+      - GRIMMORY_URL=http://grimmory:6060
+      - "GRIMMORY_USERNAME={{ bookflow_grimmory_username }}"
+      - "GRIMMORY_PASSWORD={{ secret_bookflow_grimmory_password }}"
+      - GRIMMORY_LIBRARY_ID=6
+      - GRIMMORY_PATH_ID=7
+      - GRIMMORY_LOCK=true
+      - ABS_URL=http://audiobookshelf:80
+      - "ABS_API_KEY={{ secret_bookflow_abs_api_key }}"
+      - ABS_LIBRARY_ID=777ee8fe-32a6-410e-8a3c-45b60a0ddab9
+      - SHELFMARK_DB=/shelfmark/users.db
+      - "HC_PING_URL={{ (healthchecks_ping_url ~ '/' ~ bookflow_healthchecks_id) if bookflow_healthchecks_id | default('') | length > 0 else '' }}"
+    volumes:
+      - "{{ appdata_path }}/bookflow:/app"
+      - "{{ appdata_path }}/shelfmark/config:/shelfmark"
+      - "{{ appdata_path }}/booklore/bookdrop:/bookdrop:ro"
+      - "{{ data_path }}/media/ebooks:/data/media/ebooks:ro"
+    restart: unless-stopped
+  slskd:
+    image: slskd/slskd
+    container_name: slskd
+    labels:
+      - "traefik.http.routers.slskd.rule=Host(`slskd.p.{{ local_domain }}`)"
+      - traefik.http.services.slskd.loadbalancer.server.port=5030
+    ports:
+      - "50300:50300"
+    environment:
+      - "PUID={{ docker_compose_generator_uid }}"
+      - "PGID={{ docker_compose_generator_gid }}"
+      - "TZ={{ host_timezone }}"
+      - SLSKD_REMOTE_CONFIGURATION=true
+      - SLSKD_SLSK_LISTEN_PORT=50300
+      - "SLSKD_USERNAME={{ soulseek_username }}"
+      - "SLSKD_PASSWORD={{ secret_slskd_password }}"
+      - "SLSKD_API_KEY=role=ReadWrite;cidr=172.18.0.0/16;{{ secret_slskd_api_key }}"
+      - "SLSKD_SLSK_USERNAME={{ soulseek_username }}"
+      - "SLSKD_SLSK_PASSWORD={{ soulseek_password }}"
+      - "SLSKD_DOWNLOADS_DIR=/data/soulseek/complete"
+      - "SLSKD_INCOMPLETE_DIR=/data/soulseek/downloading"
+      - "SLSKD_SHARED_DIR=/data/media/music;/data/media/audiobooks;/data/media/ebooks"
+    volumes:
+      - "{{ appdata_path }}/slskd:/app"
+      - "{{ data_path }}:/data"
+    restart: unless-stopped

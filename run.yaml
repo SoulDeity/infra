@@ -51,6 +51,8 @@
     - role: soulzfs
       tags: replication
     - role: soulpms
+    - role: soulbookflow
+      tags: compose
     - role: ironicbadger.docker-compose-generator
       tags: compose
     - role: soultraefik

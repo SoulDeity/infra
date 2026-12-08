@@ -51,7 +51,7 @@ services:
       - "{{ appdata_path }}/booklore/data:/app/data"
       - "{{ appdata_path }}/booklore/bookdrop:/bookdrop"
       - "{{ appdata_path }}/booklore/books:/books"
-      - "{{ data_path }}:/data"
+      - "{{ data_path }}/media/ebooks:/data/media/ebooks"
     restart: unless-stopped
     healthcheck:
       test: wget -q -O - http://localhost:6060/api/v1/healthcheck
@@ -80,3 +80,22 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  bookbridge:
+    image: ghcr.io/cporcellijr/bookbridge:latest
+    container_name: bookbridge
+    cpus: 2
+    labels:
+      - "traefik.http.routers.bookbridge.rule=Host(`bookbridge.p.{{ local_domain }}`)"
+      - traefik.http.services.bookbridge.loadbalancer.server.port=5757
+    environment:
+      - "TZ={{ host_timezone }}"
+      - HOME=/data
+      - ABS_SERVER=http://audiobookshelf:80
+      - AUDIOBOOKS_DIR=/data/media/audiobooks
+      - KOSYNC_PUT_DEBOUNCE_SECONDS=30
+      - KOSYNC_TRUSTED_PROXIES=172.18.0.0/16
+    volumes:
+      - "{{ appdata_path }}/bookbridge:/data"
+      - "{{ data_path }}/media/ebooks:/books:ro"
+      - "{{ data_path }}/media/audiobooks:/data/media/audiobooks:ro"
+    restart: unless-stopped
