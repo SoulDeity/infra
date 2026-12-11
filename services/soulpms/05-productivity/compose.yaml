@@ -14,6 +14,7 @@ services:
       - fpm=true
       - branch=v2-master
     restart: unless-stopped
+  # Dashboard. Config: config-homepage/ next to this file (tiles in services.yaml).
   homepage:
     image: ghcr.io/gethomepage/homepage:latest
     container_name: homepage
@@ -21,7 +22,6 @@ services:
       - "traefik.http.routers.homepage.rule=Host(`dash.p.{{ local_domain }}`)"
     volumes:
       - "{{ appdata_path }}/homepage:/app/config"
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - "{{ data_path }}:/data:ro"
     environment:
       - "PUID={{ docker_compose_generator_uid }}"

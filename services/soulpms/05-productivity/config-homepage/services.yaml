@@ -1,0 +1,387 @@
+---
+# Every tile on the dashboard. Group names must match `layout` in
+# settings.yaml, which sets the tabs and group order; tiles show in the order
+# they appear here (kept alphabetical within each group).
+#
+# Apps on soulpms use their container name for siteMonitor (Homepage shares
+# the souldeity_default network); widgets do too. Any answer up to HTTP 403
+# counts as up (login redirects, 400s and 401s are fine); 404 and above is red.
+# Widgets that need a token you create in the app first are listed in the
+# README (Dashboard section).
+# Docs: https://gethomepage.dev/configs/services/
+
+# --- Home tab --------------------------------------------------------------
+
+- Household:
+    - Actual Budget:
+        icon: actual-budget.svg
+        href: "https://budget.p.{{ local_domain }}"
+        description: Budget
+        siteMonitor: http://actual:5006
+    - Frigate:
+        icon: frigate-light.svg
+        href: "https://frigate.{{ local_domain }}"
+        description: Cameras
+        siteMonitor: "https://frigate.{{ local_domain }}"
+    - Home Assistant:
+        icon: home-assistant.svg
+        href: "https://home.{{ secret_domain_full }}"
+        description: Smart home
+        siteMonitor: http://10.42.1.2:8123
+        # Templates are rendered by Home Assistant; {% raw %} keeps Ansible's
+        # Jinja from rendering them first.
+        widget:
+          type: homeassistant
+          url: http://10.42.1.2:8123
+          key: "{{ homepage_hass_token }}"
+          custom:
+            - label: Garage
+              template: "{% raw %}{{ states('cover.garage_door') | title }}{% endraw %}"
+            - label: Door
+              template: "{% raw %}{{ states('lock.schlage_lock_frontdoor') | title }}{% endraw %}"
+            - label: Hallway
+              template: "{% raw %}{{ state_attr('climate.hallway', 'current_temperature') | round(0) | int }}°F{% endraw %}"
+            - label: Home
+              template: "{% raw %}{{ states.person | selectattr('state', 'eq', 'home') | map(attribute='name') | join(', ') or 'Nobody' }}{% endraw %}"
+    - Immich:
+        icon: immich.svg
+        href: "https://photos.{{ secret_domain_full }}"
+        description: Photos
+        siteMonitor: http://immich_server:2283
+    - Karakeep:
+        icon: karakeep.svg
+        href: "https://hoarder.p.{{ local_domain }}"
+        description: "Bookmarks & read-later"
+        siteMonitor: http://hoarder-web:3000
+    - Mealie:
+        icon: mealie.svg
+        href: "https://mealie.{{ secret_domain_full }}"
+        description: "Recipes & meal plans"
+        siteMonitor: http://mealie:9000
+    - Nextcloud:
+        icon: nextcloud.svg
+        href: "https://drive.{{ secret_domain_full }}"
+        description: Files
+        siteMonitor: http://nextcloud
+    - Paperless-ngx:
+        icon: paperless-ngx.svg
+        href: "https://paperless.p.{{ local_domain }}"
+        description: Documents
+        siteMonitor: http://paperless:8000
+    - SparkyFitness:
+        icon: sh-sparkyfitness.png
+        href: "https://health.{{ secret_domain_full }}"
+        description: "Nutrition & fitness"
+        siteMonitor: http://sparkyfitness-frontend
+    - Vaultwarden:
+        icon: vaultwarden-light.svg
+        href: "https://vault.{{ secret_domain_full }}"
+        description: Passwords
+        siteMonitor: http://bitwarden/alive
+
+- Watch & Read:
+    - Audiobookshelf:
+        icon: audiobookshelf.svg
+        href: "https://abs.{{ secret_domain_full }}"
+        description: "Audiobooks & podcasts"
+        siteMonitor: http://audiobookshelf
+        widget:
+          type: audiobookshelf
+          url: http://audiobookshelf
+          key: "{{ secret_bookflow_abs_api_key }}"
+    - Grimmory:
+        icon: sh-grimmory.svg
+        href: "https://books.{{ secret_domain_full }}"
+        description: "Ebooks & Kobo sync"
+        siteMonitor: http://grimmory:6060
+        # Grimmory is a Booklore fork with the same API.
+        widget:
+          type: booklore
+          url: http://grimmory:6060
+          username: "{{ bookflow_grimmory_username }}"
+          password: "{{ secret_bookflow_grimmory_password }}"
+          # Reading/finished counts belong to the login used (a service
+          # account), so show the total only.
+          fields: ["books"]
+    - Plex:
+        icon: plex.svg
+        href: "https://plex.{{ secret_domain_full }}"
+        description: "Movies & TV"
+        # Plex uses host networking, so reach it on the host's address.
+        siteMonitor: http://10.42.1.1:32400/identity
+        widget:
+          type: plex
+          url: http://10.42.1.1:32400
+          key: "{{ plexmm_plex_token }}"
+          # Tautulli shows what is playing, so Plex shows library size only.
+          fields: ["movies", "tv", "albums"]
+    - RomM:
+        icon: romm.svg
+        href: "https://romm.p.{{ local_domain }}"
+        description: Retro games
+        siteMonitor: http://romm:8080
+    - Tautulli:
+        icon: tautulli.svg
+        href: "https://tautulli.p.{{ local_domain }}"
+        description: "What's playing on Plex"
+        siteMonitor: http://tautulli:8181
+        widget:
+          type: tautulli
+          url: http://tautulli:8181
+          key: "{{ secret_tautulli_api }}"
+
+- Projects:
+    - 3D Printer:
+        icon: sh-bambuddy.png
+        href: "https://bambuddy.a.{{ local_domain }}"
+        description: P1S via Bambuddy
+        siteMonitor: "https://bambuddy.a.{{ local_domain }}"
+        # Live print status from the Bambu Lab integration in Home Assistant.
+        widget:
+          type: homeassistant
+          url: http://10.42.1.2:8123
+          key: "{{ homepage_hass_token }}"
+          custom:
+            - label: Status
+              template: "{% raw %}{{ {'running': 'Printing', 'pause': 'Paused', 'finish': 'Done', 'failed': 'Failed', 'idle': 'Idle', 'prepare': 'Starting', 'slicing': 'Slicing'}.get(states('sensor.soulp1s_print_status'), states('sensor.soulp1s_print_status') | title) }}{% endraw %}"
+            - label: Progress
+              template: "{% raw %}{{ states('sensor.soulp1s_print_progress') | int(0) }}%{% endraw %}"
+            - label: Time left
+              template: "{% raw %}{% set m = states('sensor.soulp1s_remaining_time') | int(0) %}{{ '%d:%02d' | format(m // 60, m % 60) if m else '—' }}{% endraw %}"
+            - label: Layer
+              template: "{% raw %}{{ states('sensor.soulp1s_current_layer') }} / {{ states('sensor.soulp1s_total_layer_count') }}{% endraw %}"
+    # soulpelican is only powered on when needed, so no status dot: it would
+    # sit red most of the time.
+    - Pelican:
+        icon: pelican-panel.svg
+        href: "https://games.{{ local_domain }}"
+        description: Game servers (on demand)
+
+- Status:
+    - Dockhand:
+        icon: dockhand.png
+        href: "https://dockhand.p.{{ local_domain }}"
+        description: "Containers & image updates"
+        siteMonitor: http://dockhand:3000
+    - Grafana:
+        icon: grafana.svg
+        href: "https://grafana.p.{{ local_domain }}/dashboards"
+        description: "Metrics & alerts"
+        siteMonitor: http://grafana:3000
+        widget:
+          type: grafana
+          version: 2
+          url: http://grafana:3000
+          username: "{{ grafana_admin_user }}"
+          password: "{{ grafana_admin_password }}"
+    - Healthchecks:
+        icon: healthchecks.svg
+        href: "https://hc.{{ secret_domain_cloud }}"
+        description: "Backups & scheduled jobs"
+        # Tailscale Serve on soulcloud, the path the pings use; the tsdproxy
+        # node (hc.) has stalled for soulpms before.
+        siteMonitor: "https://soulcloud.{{ secret_domain_cloud }}"
+    - Uptime Kuma:
+        icon: uptime-kuma.svg
+        href: "https://uptime.{{ secret_domain_cloud }}"
+        description: Service uptime
+        siteMonitor: "https://uptime.{{ secret_domain_cloud }}"
+
+# --- Media tab -------------------------------------------------------------
+
+- Upcoming:
+    - Calendar:
+        icon: mdi-calendar-month-outline
+        description: TV and movie releases
+        widget:
+          type: calendar
+          view: agenda
+          maxEvents: 12
+          showTime: true
+          firstDayInWeek: sunday
+          integrations:
+            - type: sonarr
+              service_group: Video
+              service_name: Sonarr
+              color: teal
+            - type: radarr
+              service_group: Video
+              service_name: Radarr
+              color: amber
+
+- Video:
+    - Pinchflat:
+        icon: pinchflat.png
+        href: "https://yt.p.{{ local_domain }}"
+        description: YouTube downloads
+        siteMonitor: http://pinchflat:8945
+    - Pulsarr:
+        icon: pulsarr.svg
+        href: "https://pulsarr.p.{{ local_domain }}"
+        description: Plex watchlist to Sonarr/Radarr
+        siteMonitor: http://pulsarr:3003/health
+    - Radarr:
+        icon: radarr.svg
+        href: "https://radarr.p.{{ local_domain }}"
+        description: Movies
+        siteMonitor: http://radarr:7878
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: "{{ secret_radarr_api }}"
+          enableQueue: true
+    - Sonarr:
+        icon: sonarr.svg
+        href: "https://sonarr.p.{{ local_domain }}"
+        description: TV
+        siteMonitor: http://sonarr:8989
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: "{{ secret_sonarr_api }}"
+          enableQueue: true
+
+- Books:
+    - BookBridge:
+        icon: sh-bookbridge.png
+        href: "https://bookbridge.p.{{ local_domain }}"
+        description: Audiobook + ebook read-along sync
+        siteMonitor: http://bookbridge:5757
+    - Shelfmark:
+        icon: sh-shelfmark.svg
+        href: "https://shelfmark.{{ secret_domain_full }}"
+        description: "Book requests & downloads"
+        siteMonitor: http://shelfmark:8084
+    - slskd:
+        icon: slskd.svg
+        href: "https://slskd.p.{{ local_domain }}"
+        description: Soulseek
+        siteMonitor: http://slskd:5030
+        widget:
+          type: slskd
+          url: http://slskd:5030
+          key: "{{ secret_slskd_api_key }}"
+
+- Downloads:
+    - NZBGet:
+        icon: nzbget.svg
+        href: "https://nzbget.p.{{ local_domain }}"
+        description: Usenet downloads
+        # No siteMonitor: NZBGet drops HEAD requests, which logs an error on
+        # every check. The widget below shows an error if it's down.
+        widget:
+          type: nzbget
+          url: http://nzbget:6789
+          username: "{{ homepage_nzbget_username }}"
+          password: "{{ homepage_nzbget_password }}"
+    - Prowlarr:
+        icon: prowlarr.svg
+        href: "https://prowlarr.p.{{ local_domain }}"
+        description: Indexers
+        siteMonitor: http://prowlarr:9696
+        # Reads Prowlarr's own stats (/indexer, /indexerstats); never queries
+        # indexers.
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: "{{ secret_prowlarr_api }}"
+
+# --- Lab tab ---------------------------------------------------------------
+
+- Network:
+    - AdGuard Home:
+        icon: adguard-home.svg
+        href: "https://dns.{{ secret_domain_local }}"
+        # Answered by whichever Pi holds the VIP (normally core-pi4-1).
+        description: "DNS & ad blocking"
+        siteMonitor: "https://dns.{{ secret_domain_local }}"
+        widget:
+          type: adguard
+          url: "https://dns.{{ secret_domain_local }}"
+          username: "{{ adguard_username }}"
+          password: "{{ adguard_password }}"
+    - OPNsense:
+        icon: opnsense.svg
+        href: "https://opnsense.{{ secret_domain_local }}"
+        description: "Firewall & router"
+        siteMonitor: "https://opnsense.{{ secret_domain_local }}"
+        widget:
+          type: opnsense
+          url: "https://opnsense.{{ secret_domain_local }}"
+          username: "{{ homepage_opnsense_key }}"
+          password: "{{ homepage_opnsense_secret }}"
+    - SmokePing:
+        icon: smokeping.png
+        href: "https://smokeping.p.{{ local_domain }}"
+        description: Latency history
+        siteMonitor: http://smokeping
+    - Speedtest:
+        icon: librespeed.svg
+        href: "https://speed.{{ secret_domain_cloud }}"
+        description: LibreSpeed on soulcloud
+        siteMonitor: "https://speed.{{ secret_domain_cloud }}"
+    - UniFi:
+        icon: unifi.svg
+        href: "https://unifi.{{ secret_domain_local }}"
+        description: Wi-Fi controller
+        siteMonitor: "https://unifi.{{ secret_domain_local }}"
+        widget:
+          type: unifi
+          url: "https://unifi.{{ secret_domain_local }}"
+          username: "{{ homepage_unifi_username }}"
+          password: "{{ homepage_unifi_password }}"
+          site: "{{ homepage_unifi_site }}"
+
+- Servers:
+    - Netboot.xyz:
+        icon: netbootxyz.svg
+        href: http://10.42.1.1:3000
+        description: PXE boot menu
+        siteMonitor: http://netboot:3000
+    - Pocket ID:
+        icon: pocket-id.svg
+        href: "https://pocket-id.{{ secret_domain_full }}"
+        description: Single sign-on (passkeys)
+        siteMonitor: http://pocket-id:1411
+    - soulapps:
+        icon: proxmox.svg
+        # Same Proxmox cluster as soulpms.
+        href: "https://proxmox.p.{{ secret_domain_local }}"
+        description: Proxmox · HA, Frigate, AI
+        ping: 10.42.1.3
+    - soulnet:
+        icon: proxmox.svg
+        href: "https://proxmox.n.{{ secret_domain_local }}"
+        description: Proxmox · network
+        siteMonitor: "https://proxmox.n.{{ secret_domain_local }}"
+    - soulpms:
+        icon: proxmox.svg
+        href: "https://proxmox.p.{{ secret_domain_local }}"
+        description: "Proxmox · media & apps"
+        siteMonitor: "https://proxmox.p.{{ secret_domain_local }}"
+    - Traefik (soulapps):
+        icon: traefik.svg
+        href: "https://traefik.a.{{ local_domain }}"
+        description: Reverse proxy
+        ping: 10.42.1.3
+    - Traefik (soulpms):
+        icon: traefik.svg
+        href: "https://traefik.p.{{ local_domain }}"
+        description: Reverse proxy
+        siteMonitor: http://tr:8080/api/version
+
+- Tools:
+    - Go links:
+        icon: golink.svg
+        href: http://go/
+        description: Short links on the tailnet
+    - IT-Tools:
+        icon: it-tools.svg
+        href: "https://tools.{{ secret_domain_cloud }}"
+        description: Developer utilities
+        siteMonitor: "https://tools.{{ secret_domain_cloud }}"
+    - SearXNG:
+        icon: searxng.svg
+        href: "https://search.p.{{ local_domain }}"
+        description: Private web search
+        siteMonitor: http://searxng:8080/healthz

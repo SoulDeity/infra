@@ -1,0 +1,86 @@
+---
+# Homepage (dash.p.<local domain>), the browser new-tab page.
+# Managed by Ansible: services/soulpms/05-productivity/config-homepage/ is
+# templated into {{ appdata_path }}/homepage by `make pcomp`. Edits made on the
+# server are overwritten on the next run.
+# Docs: https://gethomepage.dev/configs/settings/
+
+title: SoulDash
+startUrl: https://dash.p.{{ local_domain }}
+language: en
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+hideVersion: true
+useEqualHeights: true
+# This page is the new-tab page, so apps open in the same tab instead of piling
+# up new ones. Middle-click (or Ctrl/Cmd-click) still opens a new tab.
+# _top, not _self: the new-tab page loads the dashboard in a frame, and most
+# apps refuse to load inside one. _top replaces the whole tab instead.
+target: _top
+
+background:
+  image: https://images.unsplash.com/photo-1610296669228-602fa827fc1f?auto=format&fit=crop&w=1975&q=80
+  blur: sm
+  saturate: 50
+  brightness: 50
+
+# Start typing anywhere on the page to search apps (names and descriptions).
+quicklaunch:
+  searchDescriptions: true
+  showSearchSuggestions: true
+
+# Groups appear in this order; tiles inside a group follow services.yaml.
+# Tabs: open one directly with #home, #media or #lab.
+layout:
+  Household:
+    tab: Home
+    icon: mdi-home-variant-outline
+    style: row
+    columns: 5
+  Watch & Read:
+    tab: Home
+    icon: mdi-play-box-multiple-outline
+    style: row
+    columns: 5
+  Projects:
+    tab: Home
+    icon: mdi-printer-3d-nozzle-outline
+    style: row
+    columns: 2
+  Status:
+    tab: Home
+    icon: mdi-heart-pulse
+    style: row
+    columns: 4
+  Daily:
+    tab: Home
+    icon: mdi-bookmark-outline
+  Cloud:
+    tab: Home
+    icon: mdi-cloud-outline
+  Homelab:
+    tab: Home
+    icon: mdi-book-open-variant
+  Upcoming:
+    tab: Media
+    icon: mdi-calendar-month-outline
+  Video:
+    tab: Media
+    icon: mdi-television-classic
+  Books:
+    tab: Media
+    icon: mdi-bookshelf
+  Downloads:
+    tab: Media
+    icon: mdi-download-network-outline
+  Network:
+    tab: Lab
+    icon: mdi-lan
+  Servers:
+    tab: Lab
+    icon: mdi-server
+  Tools:
+    tab: Lab
+    icon: mdi-toolbox-outline

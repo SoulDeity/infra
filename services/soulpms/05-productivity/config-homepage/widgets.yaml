@@ -1,0 +1,44 @@
+---
+# Header widgets. Docs: https://gethomepage.dev/widgets/info/
+
+- resources:
+    label: soulpms
+    cpu: true
+    memory: true
+    cputemp: true
+    tempmin: 20
+    tempmax: 90
+    units: imperial
+    uptime: true
+
+- resources:
+    label: storage
+    disk: /data
+    expanded: true
+
+# Self-hosted SearXNG (06-apps). Homepage fetches suggestions server-side, so
+# the autocompleter must be reachable from the container (it is, via Traefik).
+- search:
+    provider: custom
+    url: "https://search.p.{{ local_domain }}/search?q="
+    suggestionUrl: "https://search.p.{{ local_domain }}/autocompleter?q="
+    focus: true
+    showSearchSuggestions: true
+    target: _top
+
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: long
+      timeStyle: short
+      hour12: true
+
+# Open-Meteo needs no API key. The location lives in the vault because this
+# repo is public.
+- openmeteo:
+    label: "{{ homepage_location.label }}"
+    latitude: "{{ homepage_location.latitude }}"
+    longitude: "{{ homepage_location.longitude }}"
+    timezone: "{{ host_timezone }}"
+    units: imperial
+    cache: 15

@@ -100,3 +100,70 @@ need their own top-level entry plus an exact rewrite in `adguard_extra_rewrites`
 The `core-network` role supports `networkd` (Debian) and `networkmanager`
 (Raspberry Pi OS, used here) via `network_backend`. On NetworkManager it only
 changes and restarts the connection when the static settings differ.
+
+## Dashboard (Homepage)
+
+[Homepage](https://gethomepage.dev) on soulpms serves `dash.p.<local domain>`, the
+browser's new-tab page. Its config is in
+`services/soulpms/05-productivity/config-homepage/`. `make pcomp` templates it into
+`<appdata>/homepage`, so changes made on the server are overwritten on the next run.
+
+| What | File |
+|------|------|
+| Every tile (apps, hosts, network gear) | `services.yaml` |
+| Tabs, group order, columns, group icons | `settings.yaml` (`layout`) |
+| Header (CPU, storage, search, clock, weather) | `widgets.yaml` |
+| Bookmarks | `bookmarks.yaml` |
+
+### Adding an app
+
+Add an entry to its group in `services.yaml`, then `make pcomp`. Homepage picks
+up the change on the next page load; nothing needs restarting.
+
+```yaml
+    - Sonarr:
+        icon: sonarr.svg       # dashboard-icons name, sh-<name> (selfh.st) or mdi-<name>
+        href: "https://sonarr.p.{{ local_domain }}"
+        description: TV
+        siteMonitor: http://sonarr:8989   # status dot
+        widget:                # optional live stats: https://gethomepage.dev/widgets/
+          type: sonarr
+          url: http://sonarr:8989
+          key: "{{ secret_sonarr_api }}"
+```
+
+- For apps on soulpms, point `siteMonitor` and widget URLs at the container
+  name and port, not the Traefik hostname: Homepage shares the
+  `souldeity_default` network. For other hosts use their URL, or `ping: <ip>`.
+- A status dot stays green for any answer up to HTTP 403 (login redirects and
+  401s are fine); 404 and above, or no answer, turns it red.
+- The group name must match one in `layout`. A group that isn't there shows on
+  every tab, below the others.
+- Keep keys in the vault and reference them as `{{ var }}`. Homepage keeps
+  widget settings on the server; they never reach the browser.
+- Ansible renders these files with Jinja first. To hand `{{ }}` to Homepage or
+  Home Assistant as-is (a Home Assistant template in a `homeassistant` widget,
+  say), wrap it: `"{% raw %}{{ states('sensor.x') }}{% endraw %}"`.
+
+### More widgets
+
+These tiles show a link and a status dot only, until they get a login or token.
+Create it, add it to the vault, then add the widget (settings for each are at
+`https://gethomepage.dev/widgets/services/<widget>/`).
+
+| Tile | Create | Widget |
+|------|--------|--------|
+| Home Assistant, 3D Printer | Long-lived access token (HA profile > Security) | `homeassistant` |
+| Frigate | A Frigate user | `frigate` |
+| Immich | API key with the `server.statistics` permission | `immich`, `version: 2` |
+| Mealie | API token | `mealie`, `version: 2` |
+| Paperless-ngx | API token | `paperlessngx` |
+| Karakeep | API key | `karakeep` |
+| SparkyFitness | API key | `sparkyfitness` |
+| RomM | Client token with `roms.read` | `romm` |
+| Nextcloud | `occ config:app:set serverinfo token --value <token>` | `nextcloud` |
+| Dockhand | A local Dockhand user | `dockhand` |
+| soulpms, soulapps, soulnet | Proxmox API token for a user with the PVEAuditor role (one for the soulpms/soulapps cluster, one for soulnet) | `proxmox` |
+| Healthchecks | Read-only API key (project settings) | `healthchecks` |
+| Uptime Kuma | A status page; the widget takes its slug | `uptimekuma` |
+| Calendar | An iCal link, like a shared family calendar | `ical` entry under the calendar's `integrations` |

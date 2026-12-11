@@ -1,0 +1,45 @@
+---
+# Docs: https://gethomepage.dev/configs/bookmarks/
+# Group names must match `layout` in settings.yaml.
+
+- Daily:
+    - Gmail:
+        - icon: gmail.svg
+          href: https://mail.google.com
+    - YouTube:
+        - icon: youtube.svg
+          href: https://youtube.com
+    - Reddit:
+        - icon: reddit.svg
+          href: https://reddit.com
+    - Twitch:
+        - icon: twitch.svg
+          href: https://twitch.tv
+
+- Cloud:
+    - Tailscale:
+        - icon: tailscale.svg
+          href: https://login.tailscale.com/admin/machines
+    - Cloudflare:
+        - icon: cloudflare.svg
+          href: https://dash.cloudflare.com
+    - Linode:
+        - icon: linode.png
+          href: https://cloud.linode.com/linodes
+    - Backblaze B2:
+        - icon: backblaze.svg
+          href: https://secure.backblaze.com/b2_buckets.htm
+
+- Homelab:
+    - infra repo:
+        - icon: github-light.svg
+          href: https://github.com/SoulDeity/infra
+    - TRaSH Guides:
+        - icon: trash-guides.png
+          href: https://trash-guides.info
+    - Perfect Media Server:
+        - abbr: PMS
+          href: https://perfectmediaserver.com
+    - Self-Hosted show notes:
+        - abbr: SH
+          href: https://notes.jupiterbroadcasting.com/self-hosted/
