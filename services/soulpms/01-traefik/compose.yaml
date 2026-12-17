@@ -35,19 +35,19 @@ services:
       - "traefik.http.routers.traefik-secure.service=api@internal"
     restart: unless-stopped
   pocket-id:
-    image: ghcr.io/pocket-id/pocket-id:v2
+    image: ghcr.io/pocket-id/pocket-id:v3
     container_name: pocket-id
     labels:
       - "traefik.http.routers.pocket-it.rule=Host(`pocket-id.{{ secret_domain_full }}`)"
+    user: "{{ docker_compose_generator_uid }}:{{ docker_compose_generator_gid }}"
     environment:
       - "APP_URL=https://pocket-id.{{ secret_domain_full }}"
       - TRUST_PROXY=true
       - "MAXMIND_LICENSE_KEY={{ secret_maxmind_license }}"
       - ENCRYPTION_KEY={{ pocket_id_encryption_key }}
-      - "PUID={{ docker_compose_generator_uid }}"
-      - "PGID={{ docker_compose_generator_gid }}"
     volumes:
       - "{{ appdata_path }}/pocket-id/data:/app/data"
+      - "{{ appdata_path }}/pocket-id/cache:/app/cache"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "/app/pocket-id", "healthcheck"]
