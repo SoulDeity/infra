@@ -362,6 +362,15 @@ def check_contents(req, ev, reqs, extra_titles=(), series=None):
 # --- Shelfmark and Hardcover ------------------------------------------------
 
 
+def download_md5(task_id, path):
+    """The MD5 of the file a Shelfmark download fetched, from its history row.
+
+    Grimmory uploads are recorded as booklore://<task id>. The task id is the bare
+    MD5 for Anna's Archive, but libgen:<md5> for Shelfmark's own Libgen search."""
+    ref = path[len("booklore://"):] if (path or "").startswith("booklore://") else task_id
+    return (ref or "").lower().removeprefix("libgen:")
+
+
 def shelfmark_ebook_requests():
     """Shelfmark's ebook requests with the Hardcover book each one asked for."""
     con = sqlite3.connect(f"file:{SHELFMARK_DB}?mode=ro", uri=True, timeout=10)
@@ -388,8 +397,7 @@ def shelfmark_ebook_requests():
             "WHERE final_status = 'complete' AND request_id IS NOT NULL"
         ):
             if rid in reqs:
-                md5 = path[len("booklore://"):] if (path or "").startswith("booklore://") else task_id
-                reqs[rid]["downloads"].append({"md5": (md5 or "").lower(), "at": parse_ts(terminal)})
+                reqs[rid]["downloads"].append({"md5": download_md5(task_id, path), "at": parse_ts(terminal)})
         # A direct download from Shelfmark's search has no request, typically a
         # replacement for a bad file (seen: Sword of Destiny's fan translation).
         # Attach it to the one request with the same author and title; the
@@ -404,10 +412,10 @@ def shelfmark_ebook_requests():
     for task_id, path, terminal, title, author, ctype in direct:
         if "audio" in str(ctype or "").lower():
             continue
-        md5 = path[len("booklore://"):] if (path or "").startswith("booklore://") else task_id
+        md5 = download_md5(task_id, path)
         req = request_for_direct_download(title, author, usable)
         if req and md5:
-            req["downloads"].append({"md5": md5.lower(), "at": parse_ts(terminal), "direct": True})
+            req["downloads"].append({"md5": md5, "at": parse_ts(terminal), "direct": True})
     return usable
 
 
