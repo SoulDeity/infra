@@ -147,6 +147,8 @@ traefik_file_provider: true
 traefik_enable_dashboard: true #defaults to false
 traefik_insecure_transport: true #defaults to false
 traefik_exposed_by_default: true
+# Public hostnames arrive through Cloudflare: take the client IP it forwards.
+traefik_trusted_ips: "{{ cloudflare_ip_ranges }}"
 # Traefik v3 defaults to a 60s read timeout, which cuts off large uploads
 # (Immich, Nextcloud) partway through.
 traefik_https_responding_timeouts:

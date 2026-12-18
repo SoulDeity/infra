@@ -6,3 +6,6 @@ traefik_insecure_transport: false
 traefik_exposed_by_default: false
 # respondingTimeouts on the https entrypoint, e.g. {readTimeout: 600s}. Empty = Traefik defaults.
 traefik_https_responding_timeouts: {}
+# Proxies in front of Traefik whose X-Forwarded-* headers are kept on the https
+# entrypoint. Empty = trust none.
+traefik_trusted_ips: []

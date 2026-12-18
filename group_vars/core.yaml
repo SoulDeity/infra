@@ -58,6 +58,9 @@ adguard_extra_rewrites:
   - { domain: "proxmox.p.{{ secret_domain_local }}", answer: "{{ core_vip }}" }
   - { domain: "proxmox.n.{{ secret_domain_local }}", answer: "{{ core_vip }}" }
   - { domain: "opnsense.{{ secret_domain_local }}", answer: "{{ core_vip }}" }
+  # Pocket ID straight to Traefik on soulpms, so sign-in at home does not depend
+  # on the internet or Cloudflare
+  - { domain: "pocket-id.{{ secret_domain_full }}", answer: 10.42.1.1 }
   # served by Traefik on soulapps
   - { domain: "frigate.{{ secret_domain_local }}", answer: 10.42.1.3 }
   # UniFi devices look for the controller at http://unifi:8080/inform
