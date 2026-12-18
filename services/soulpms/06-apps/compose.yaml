@@ -12,6 +12,14 @@ services:
       - "TZ={{ host_timezone }}"
       - "BASE_URL=https://mealie.{{ secret_domain_full }}"
       - ALLOW_SIGNUP=false
+      - OIDC_AUTH_ENABLED=true
+      - "OIDC_CONFIGURATION_URL=https://pocket-id.{{ secret_domain_full }}/.well-known/openid-configuration"
+      - "OIDC_CLIENT_ID={{ mealie_oidc_client_id }}"
+      - "OIDC_CLIENT_SECRET={{ mealie_oidc_client_secret }}"
+      - OIDC_PROVIDER_NAME=Pocket ID
+      - OIDC_USER_GROUP=user
+      - OIDC_ADMIN_GROUP=admin
+      - OIDC_REMEMBER_ME=true
     restart: unless-stopped
   searxng:
     image: searxng/searxng
